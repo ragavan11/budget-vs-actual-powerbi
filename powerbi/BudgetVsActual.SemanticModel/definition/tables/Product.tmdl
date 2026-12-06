@@ -1,0 +1,64 @@
+table Product
+	lineageTag: 7321fe9f-c4b8-58a2-a1a0-744d30666437
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90014307-7ff0-5924-b5c0-4498d89f151f
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column Product
+		dataType: string
+		lineageTag: a727bb9a-2d0c-51db-a7a2-65f3cd906821
+		summarizeBy: none
+		sourceColumn: Product
+
+	column Brand
+		dataType: string
+		lineageTag: c768d773-3dfd-5ee0-88bf-c08091d071bc
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column Manufacturer
+		dataType: string
+		lineageTag: 7a0ad1a9-bc27-5d55-898a-6b63a0a82731
+		summarizeBy: none
+		sourceColumn: Manufacturer
+
+	column Subcategory
+		dataType: string
+		lineageTag: d4da3454-f3bc-54f9-be92-1b09ce8c561b
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+	column CategoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4eb15856-a069-5095-b380-6e838ddf2cfc
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+	column CategoryName
+		dataType: string
+		isHidden
+		lineageTag: 30ceec44-9879-5cdc-83dd-d4c0adcfca51
+		summarizeBy: none
+		sourceColumn: CategoryName
+
+	partition Product = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "raw\product.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Selected = Table.SelectColumns(Promoted, {"ProductKey", "ProductName", "Brand", "Manufacturer", "SubCategoryName", "CategoryKey", "CategoryName"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"ProductKey", Int64.Type}, {"ProductName", type text}, {"Brand", type text}, {"Manufacturer", type text}, {"SubCategoryName", type text}, {"CategoryKey", Int64.Type}, {"CategoryName", type text}}, "en-US"),
+					Renamed = Table.RenameColumns(Typed, {{"ProductName", "Product"}, {"SubCategoryName", "Subcategory"}})
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table
+

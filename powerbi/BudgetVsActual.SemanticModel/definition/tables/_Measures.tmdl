@@ -1,0 +1,183 @@
+table _Measures
+	lineageTag: 6a42b6bd-3f3e-57f5-9c17-842cfad34bb6
+
+	/// Revenue after discounts: units x net price (USD).
+	measure 'Actual Sales' = SUMX ( Sales, Sales[Quantity] * Sales[NetPrice] )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 1 Base
+		lineageTag: 7fd96e8c-8f7b-5e7c-99a1-ff8716af5c01
+
+	/// Stored budget without any grain check. Used only inside other measures.
+	measure 'Budget Raw' = SUM ( Budget[BudgetAmount] )
+		formatString: \$#,0;-\$#,0;\$#,0
+		isHidden
+		displayFolder: 1 Base
+		lineageTag: 4ee29cee-8890-5718-830b-d063ae227952
+
+	/// TRUE when the cell covers whole months and is not split by product or store, i.e. the budget is meaningful.
+	measure '_Budget Grain OK' =
+			VAR DaysInContext = COUNTROWS ( 'Date' )
+			VAR DaysInSelectedMonths =
+				CALCULATE ( COUNTROWS ( 'Date' ), ALL ( 'Date' ), VALUES ( 'Date'[Year Month No] ) )
+			RETURN
+				DaysInContext = DaysInSelectedMonths
+					&& NOT ISFILTERED ( 'Product' )
+					&& NOT ISFILTERED ( 'Store' )
+		isHidden
+		displayFolder: 1 Base
+		lineageTag: 936c2121-f368-5204-865a-b5a9c06897cd
+
+	/// Budget, blank below its grain (single product, store or day).
+	measure Budget = IF ( [_Budget Grain OK], [Budget Raw] )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 1 Base
+		lineageTag: ad5bbef8-411e-5257-a241-c2c976d671a0
+
+	/// Actual minus budget. Positive = ahead of budget (favourable for revenue).
+	measure Variance = IF ( NOT ISBLANK ( [Budget] ), [Actual Sales] - [Budget] )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 2 Variance
+		lineageTag: 2c0e995c-a48e-530d-aaf9-24aabcb3d214
+
+	/// Variance as a share of budget.
+	measure 'Variance %' = DIVIDE ( [Variance], [Budget] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Variance
+		lineageTag: 6c7b52b9-f47a-50ae-bbec-2fcf239492d8
+
+	/// Actual as a percentage of budget.
+	measure 'Achievement %' = DIVIDE ( [Actual Sales], [Budget] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Variance
+		lineageTag: 3e6a33a4-3efd-5748-b0a5-b9f8f0251056
+
+	/// Green = on/above budget, amber = up to 5% short, red = more than 5% short.
+	measure 'Variance Colour' =
+			SWITCH (
+				TRUE (),
+				ISBLANK ( [Variance %] ), BLANK (),
+				[Variance %] >= 0, "#1B7F3B",
+				[Variance %] >= -0.05, "#B7791F",
+				"#B42318"
+			)
+		isHidden
+		displayFolder: 2 Variance
+		lineageTag: c79e3884-011e-532b-b09a-713ae613bae6
+
+	/// Fiscal year-to-date actual (year starts 1 April).
+	measure 'Actual YTD' = CALCULATE ( [Actual Sales], DATESYTD ( 'Date'[Date], "3-31" ) )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: 8245fca1-0877-509e-a113-bac49847a48f
+
+	/// Fiscal year-to-date budget.
+	measure 'Budget YTD' = IF ( [_Budget Grain OK], CALCULATE ( [Budget Raw], DATESYTD ( 'Date'[Date], "3-31" ) ) )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: df020c38-08bf-5808-9a53-04c515c48b8c
+
+	/// Year-to-date actual minus year-to-date budget.
+	measure 'Variance YTD' = IF ( NOT ISBLANK ( [Budget YTD] ), [Actual YTD] - [Budget YTD] )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: 8bd523fe-7fa2-5b88-a489-5fccf76038e9
+
+	/// Year-to-date variance as a share of year-to-date budget.
+	measure 'Variance YTD %' = DIVIDE ( [Variance YTD], [Budget YTD] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Time intelligence
+		lineageTag: 84c52887-3604-5d28-8603-6284f9512e00
+
+	/// Month-to-date actual up to the last date in context.
+	measure 'Actual MTD' = CALCULATE ( [Actual Sales], DATESMTD ( 'Date'[Date] ) )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: 9ed98394-c913-54d9-842c-6c41ab2a3312
+
+	/// The month's budget x days elapsed / days in month.
+	measure 'Budget MTD (pro-rated)' =
+			VAR LastDay = MAX ( 'Date'[Date] )
+			VAR MonthStart = EOMONTH ( LastDay, -1 ) + 1
+			VAR MonthBudget = CALCULATE ( [Budget Raw], 'Date'[Date] = MonthStart )
+			RETURN
+				IF (
+					NOT ISFILTERED ( 'Product' ) && NOT ISFILTERED ( 'Store' ),
+					MonthBudget * DAY ( LastDay ) / DAY ( EOMONTH ( LastDay, 0 ) )
+				)
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: e2dfbfde-11cf-5940-91f3-8aa194346bd3
+
+	/// Actual for the same period last year.
+	measure 'Actual SPLY' = CALCULATE ( [Actual Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: 043bc64a-76a2-55ce-aaf6-0326fae6953d
+
+	/// Growth versus the same period last year.
+	measure 'YoY %' = DIVIDE ( [Actual Sales] - [Actual SPLY], [Actual SPLY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Time intelligence
+		lineageTag: ec0e044b-ee47-52e0-81a8-ed66b6deaa1d
+
+	/// Last year's year-to-date actual.
+	measure 'Actual PY YTD' = CALCULATE ( [Actual YTD], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: \$#,0;-\$#,0;\$#,0
+		displayFolder: 3 Time intelligence
+		lineageTag: ffccee67-ac97-5025-aee7-b6b74d96fbe9
+
+	/// Year-to-date growth versus last year's year-to-date.
+	measure 'YoY YTD %' = DIVIDE ( [Actual YTD] - [Actual PY YTD], [Actual PY YTD] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Time intelligence
+		lineageTag: a80f5e3b-9a2d-5231-942e-097bf7a72a87
+
+	/// Share of sales left after product cost (actual only).
+	measure 'Gross Margin %' = DIVIDE ( [Actual Sales] - SUMX ( Sales, Sales[Quantity] * Sales[UnitCost] ), [Actual Sales] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Other
+		lineageTag: c432db72-a366-5bb4-94f4-4746ee52d737
+
+	/// Number of distinct orders.
+	measure Orders = DISTINCTCOUNT ( Sales[OrderKey] )
+		formatString: #,0
+		displayFolder: 4 Other
+		lineageTag: 4727b083-eb55-50c7-a560-a5610d15c470
+
+	/// Data as-of date.
+	measure 'Last Sales Date' = CALCULATE ( MAX ( Sales[OrderDate] ), REMOVEFILTERS () )
+		formatString: dd mmm yyyy
+		displayFolder: 4 Other
+		lineageTag: 1fac1c46-dbce-540c-b19a-e6cfdad904a7
+
+	/// Dynamic page title.
+	measure 'Report Title' =
+			"Budget vs Actual · "
+				& SELECTEDVALUE ( 'Date'[Fiscal Year], "All years" )
+				& " · "
+				& IF (
+					ISFILTERED ( Geography[Region] ),
+					CONCATENATEX ( VALUES ( Geography[Region] ), Geography[Region], ", " ),
+					"All regions"
+				)
+		displayFolder: 4 Other
+		lineageTag: 8e03e454-196b-51db-855f-b19e7760cf7a
+
+	/// Subtitle text for each page.
+	measure 'Data Note' = "Data as of " & FORMAT ( [Last Sales Date], "d mmm yyyy" ) & " · closed months only · USD"
+		displayFolder: 4 Other
+		lineageTag: b8468336-9a7d-5054-9c3a-636a324cbc0c
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7129d98e-d9f3-5a79-9657-0bd30eb226c2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", 0 )
+

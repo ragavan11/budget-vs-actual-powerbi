@@ -1,0 +1,43 @@
+table Geography
+	lineageTag: cd0e7979-5ca0-543b-88bf-1c7a7e5d4a8a
+
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: 4b669380-387f-514a-ae8c-91609e362e38
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column Country
+		dataType: string
+		lineageTag: 2e8adcd0-4c90-5dcd-949e-c7e3b1c41a58
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Region
+		dataType: string
+		lineageTag: 5bca8e08-6c76-5365-a751-a54861f8910d
+		summarizeBy: none
+		sourceColumn: Region
+		sortByColumn: RegionSort
+
+	column RegionSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f265c25-17e7-584a-8acb-f2de23cbbb80
+		summarizeBy: none
+		sourceColumn: RegionSort
+
+	partition Geography = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "assumptions\geography.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"CountryCode", type text}, {"Country", type text}, {"Region", type text}, {"RegionSort", Int64.Type}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

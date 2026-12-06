@@ -1,0 +1,7 @@
+role RM_Online
+	modelPermission: read
+
+	tablePermission Geography = [Region] = "Online"
+
+	annotation PBI_Id = 61019ad5c3c65bc28733f30cae1677cf
+

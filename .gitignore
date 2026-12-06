@@ -1,0 +1,14 @@
+# Raw Contoso data is re-downloadable (see README); working database is rebuilt by scripts
+data/raw/
+data/work/
+
+# Power BI Desktop local/cache files (PBIP)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Python
+__pycache__/
+*.pyc
+
+# Download package (made from the files above)
+dist/

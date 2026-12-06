@@ -1,0 +1,6 @@
+/// Folder that holds raw\, processed\ and assumptions\ (must end with a backslash)
+expression DataFolder = "D:\Ragavan\Projects\02_Budget_vs_Actual_PowerBI\data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 5700a6ce-cbfe-5e8a-b165-b67b7efc1a1d
+
+	annotation PBI_ResultType = Text
+

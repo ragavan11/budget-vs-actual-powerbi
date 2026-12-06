@@ -1,0 +1,13 @@
+AssumptionType,Name,GrowthPct,Rationale
+Region,North America,0.05,Largest and most mature market; steady growth planned
+Region,Europe,0.03,Mature market with slower consumer-electronics demand
+Region,Asia-Pacific,0.06,Smaller base; expansion planned
+Region,Online,0.10,E-commerce expected to grow faster than physical stores
+Category,Audio,0.00,No specific adjustment
+Category,TV and Video,0.00,No specific adjustment
+Category,Computers,0.01,Hardware refresh cycle expected
+Category,Cameras and camcorders,0.00,No specific adjustment
+Category,Cell phones,0.02,New handset launches expected
+Category,"Music, Movies and Audio Books",-0.04,Physical media in long-term decline
+Category,Games and Toys,0.00,No specific adjustment
+Category,Home Appliances,0.00,No specific adjustment

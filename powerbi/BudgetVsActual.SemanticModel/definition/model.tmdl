@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder","Sales","Budget","Product","Store","Category","Geography"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Sales
+ref table Budget
+ref table Date
+ref table Product
+ref table Store
+ref table Category
+ref table Geography
+ref table _Measures
+
+ref role RM_NorthAmerica
+ref role RM_Europe
+ref role RM_AsiaPacific
+ref role RM_Online
+
+ref cultureInfo en-US
+

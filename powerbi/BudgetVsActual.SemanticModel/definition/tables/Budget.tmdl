@@ -1,0 +1,86 @@
+table Budget
+	lineageTag: 70dfd0d7-f103-5e1b-abea-552c139d965f
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: aad025b2-b57a-51ef-b119-442faa15dd23
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FiscalYearNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfc91979-b392-58c5-a5bc-82a38dc34ad1
+		summarizeBy: none
+		sourceColumn: FiscalYearNo
+
+	column FiscalMonthNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e21db130-4fe0-5c42-a74f-0fe4a964bd60
+		summarizeBy: none
+		sourceColumn: FiscalMonthNo
+
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: b28ae30f-d1c0-509d-863b-abca239f5c0c
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	column CategoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f023f424-531d-5142-af3b-c94d3bfed522
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+	column BaseAmount
+		dataType: double
+		isHidden
+		lineageTag: beb3f001-c6d1-5bbe-b337-ab7147a3d4b7
+		summarizeBy: none
+		sourceColumn: BaseAmount
+
+	column GrowthPct
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: bad5c8a9-b286-5ad6-8bbb-a01e2dd544c4
+		summarizeBy: none
+		sourceColumn: GrowthPct
+
+	column SeasonalityPct
+		dataType: double
+		isHidden
+		formatString: 0.00%
+		lineageTag: 1fda8707-5ab6-53f0-8760-9779e956470c
+		summarizeBy: none
+		sourceColumn: SeasonalityPct
+
+	column BudgetAmount
+		dataType: double
+		isHidden
+		lineageTag: 36a0f9ce-a521-59d0-9b28-3086ae1277f1
+		summarizeBy: none
+		sourceColumn: BudgetAmount
+
+	partition Budget = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "processed\budget.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"MonthStart", type date}, {"FiscalYearNo", Int64.Type}, {"FiscalMonthNo", Int64.Type}, {"CountryCode", type text}, {"CategoryKey", Int64.Type}, {"BaseAmount", type number}, {"GrowthPct", type number}, {"SeasonalityPct", type number}, {"BudgetAmount", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

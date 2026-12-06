@@ -1,0 +1,10 @@
+CountryCode,Country,Region,RegionSort
+US,United States,North America,1
+CA,Canada,North America,1
+GB,United Kingdom,Europe,2
+DE,Germany,Europe,2
+FR,France,Europe,2
+IT,Italy,Europe,2
+NL,Netherlands,Europe,2
+AU,Australia,Asia-Pacific,3
+--,Online,Online,4

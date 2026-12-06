@@ -1,0 +1,50 @@
+table Store
+	lineageTag: 7aebdd27-2220-590b-be6b-88abbfed85f8
+
+	column StoreKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a66d5170-7168-501c-aa0e-a9a3e8d6fa4b
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column Store
+		dataType: string
+		lineageTag: b53b7ec2-4334-5331-82c1-74f27efc174f
+		summarizeBy: none
+		sourceColumn: Store
+
+	column State
+		dataType: string
+		lineageTag: 5c44bef2-2377-54dc-bc03-bd002666252e
+		summarizeBy: none
+		sourceColumn: State
+
+	column Status
+		dataType: string
+		lineageTag: e824fa00-bd6c-5037-a57a-0f32224c7b6f
+		summarizeBy: none
+		sourceColumn: Status
+
+	column CountryCode
+		dataType: string
+		isHidden
+		lineageTag: 2196d763-586a-5f63-bad5-f4821fac0048
+		summarizeBy: none
+		sourceColumn: CountryCode
+
+	partition Store = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "raw\store.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Selected = Table.SelectColumns(Promoted, {"StoreKey", "Description", "State", "Status", "CountryCode"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"StoreKey", Int64.Type}, {"Description", type text}, {"State", type text}, {"Status", type text}, {"CountryCode", type text}}, "en-US"),
+					Renamed = Table.RenameColumns(Typed, {{"Description", "Store"}})
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,7 @@
+role RM_AsiaPacific
+	modelPermission: read
+
+	tablePermission Geography = [Region] = "Asia-Pacific"
+
+	annotation PBI_Id = b885779e9463508db2bfa554a17e283a
+

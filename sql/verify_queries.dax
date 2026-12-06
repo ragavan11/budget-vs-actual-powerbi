@@ -1,0 +1,15 @@
+// Same numbers as expected_results.csv (Level = Company and Region),
+// computed by the Power BI measures with the report rule Is Closed Month = TRUE.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Fiscal Year],
+    ROLLUPADDISSUBTOTAL ( Geography[Region], "IsCompanyTotal" ),
+    TREATAS ( { TRUE () }, 'Date'[Is Closed Month] ),
+    "Actual", [Actual Sales],
+    "Budget", [Budget],
+    "Variance", [Variance],
+    "VariancePct", [Variance %],
+    "ActualPY", [Actual SPLY],
+    "YoYPct", [YoY %]
+)
+ORDER BY 'Date'[Fiscal Year], [IsCompanyTotal] DESC, Geography[Region]

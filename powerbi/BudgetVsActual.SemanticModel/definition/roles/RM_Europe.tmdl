@@ -1,0 +1,7 @@
+role RM_Europe
+	modelPermission: read
+
+	tablePermission Geography = [Region] = "Europe"
+
+	annotation PBI_Id = 42738b9fa87a5d61bec05048a057f8b2
+

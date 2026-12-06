@@ -1,0 +1,34 @@
+// Behaviour tests for the measures. Each "Pass_..." column must be TRUE.
+EVALUATE
+VAR Apr2025Actual = CALCULATE ( [Actual Sales], DATESBETWEEN ( 'Date'[Date], DATE ( 2025, 4, 1 ), DATE ( 2025, 4, 30 ) ) )
+VAR Apr2024Actual = CALCULATE ( [Actual Sales], DATESBETWEEN ( 'Date'[Date], DATE ( 2024, 4, 1 ), DATE ( 2024, 4, 30 ) ) )
+VAR FY2425Actual = CALCULATE ( [Actual Sales], 'Date'[Fiscal Year] = "FY 2024-25" )
+VAR Dec2025Budget = CALCULATE ( [Budget], 'Date'[Year Month] = "Dec 2025" )
+VAR Dec2025To15Actual = CALCULATE ( [Actual Sales], DATESBETWEEN ( 'Date'[Date], DATE ( 2025, 12, 1 ), DATE ( 2025, 12, 15 ) ) )
+RETURN
+ROW (
+    // 1. Budget is blank below its grain
+    "Pass_BudgetBlankAtSubcategory",
+        ISBLANK ( CALCULATE ( [Budget], 'Date'[Fiscal Year] = "FY 2024-25", Product[Subcategory] = "Desktops" ) ),
+    "Pass_BudgetBlankAtStore",
+        ISBLANK ( CALCULATE ( [Budget], 'Date'[Fiscal Year] = "FY 2024-25", Store[StoreKey] = 999999 ) ),
+    "Pass_BudgetBlankForSingleDay",
+        ISBLANK ( CALCULATE ( [Budget], 'Date'[Date] = DATE ( 2025, 4, 15 ) ) ),
+    "Pass_BudgetShownAtCategoryMonth",
+        NOT ISBLANK ( CALCULATE ( [Budget], 'Date'[Year Month] = "Apr 2025", Category[Category] = "Computers" ) ),
+    // 2. Fiscal YTD resets on 1 April and ends on 31 March
+    "Pass_YTDAt30Apr2025_EqualsApril",
+        ABS ( CALCULATE ( [Actual YTD], 'Date'[Date] = DATE ( 2025, 4, 30 ) ) - Apr2025Actual ) < 0.01,
+    "Pass_YTDAt31Mar2025_EqualsFullFY",
+        ABS ( CALCULATE ( [Actual YTD], 'Date'[Date] = DATE ( 2025, 3, 31 ) ) - FY2425Actual ) < 0.01,
+    // 3. Same period last year
+    "Pass_SPLYApr2025_EqualsApr2024",
+        ABS ( CALCULATE ( [Actual SPLY], 'Date'[Year Month] = "Apr 2025" ) - Apr2024Actual ) < 0.01,
+    // 4. MTD and pro-rated budget at 15 Dec 2025
+    "Pass_MTDAt15Dec2025",
+        ABS ( CALCULATE ( [Actual MTD], 'Date'[Date] = DATE ( 2025, 12, 15 ) ) - Dec2025To15Actual ) < 0.01,
+    "Pass_BudgetMTDProRated",
+        ABS ( CALCULATE ( [Budget MTD (pro-rated)], 'Date'[Date] = DATE ( 2025, 12, 15 ) ) - Dec2025Budget * 15 / 31 ) < 0.01,
+    "BudgetMTD_15Dec2025", CALCULATE ( [Budget MTD (pro-rated)], 'Date'[Date] = DATE ( 2025, 12, 15 ) ),
+    "ActualMTD_15Dec2025", Dec2025To15Actual
+)

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "covertext",
+  "position": {
+    "x": 64,
+    "y": 48,
+    "z": 1000,
+    "width": 1152,
+    "height": 624,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Budget vs Actual: Finance MIS Dashboard",
+                    "textStyle": {
+                      "fontSize": "28pt",
+                      "color": "#1F4E79",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Where, and why, do actual sales differ from budget? A monthly management report by region, country, product category and month, with regional access control.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Key findings (verified against an independent SQL calculation)",
+                    "textStyle": {
+                      "fontSize": "16pt",
+                      "color": "#1F2933",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "1.  FY 2024-25 missed budget by 34.5%: actual $30.0M vs budget $45.8M. Sales fell 29.1% versus FY 2023-24 while the budget assumed growth, and every region missed (North America worst at -42.5%).",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2.  FY 2025-26 to date (Apr-Dec 2025) is 7.3% below budget: $21.4M vs $23.1M, and 3.2% below the same period last year.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "3.  The gap is concentrated in Online (-20.5%, -$3.0M vs budget). Europe (+35.7%) and Asia-Pacific (+27.8%) are ahead of budget; North America is on plan (+1.3%).",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Data: Contoso Data Generator V2 sample data by SQLBI (synthetic, MIT licence), May 2016 - Dec 2025, USD. Budget constructed for this project. Data as of 31 Dec 2025, closed months only. Built by Ragavan K with Power BI (star schema, DAX, row-level security).",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#9AA5B1"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+relationship 6d2c214d-dd09-5d56-899c-968caf17d0d2
+	fromColumn: Sales.OrderDate
+	toColumn: Date.Date
+
+relationship eef01768-633a-5d0f-8608-7847840f817e
+	fromColumn: Sales.ProductKey
+	toColumn: Product.ProductKey
+
+relationship a5ca7402-171b-5ea8-995e-5836c2869bfa
+	fromColumn: Sales.StoreKey
+	toColumn: Store.StoreKey
+
+relationship 2fc25a4b-9ad7-5455-92ad-0338781424af
+	fromColumn: Product.CategoryKey
+	toColumn: Category.CategoryKey
+
+relationship 927f86ce-edb8-5c53-bd79-77fe28f2adb9
+	fromColumn: Store.CountryCode
+	toColumn: Geography.CountryCode
+
+relationship 700b6cd8-8e48-5c35-829f-ee69dfb1f8fe
+	fromColumn: Budget.MonthStart
+	toColumn: Date.Date
+
+relationship cd057594-8a07-5b5f-8b77-fa94970371a4
+	fromColumn: Budget.CategoryKey
+	toColumn: Category.CategoryKey
+
+relationship 2e2eb186-b7b5-5a3d-8a13-bcc23feeded3
+	fromColumn: Budget.CountryCode
+	toColumn: Geography.CountryCode
+

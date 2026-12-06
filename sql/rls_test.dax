@@ -1,0 +1,10 @@
+// Run once per role (query_model.ps1 -Role ...). A regional manager must see
+// exactly one region, and the totals must equal that region's figures.
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( Geography[Region], "IsTotal" ),
+    TREATAS ( { "FY 2024-25" }, 'Date'[Fiscal Year] ),
+    "Actual", [Actual Sales],
+    "Budget", [Budget],
+    "VariancePct", [Variance %]
+)

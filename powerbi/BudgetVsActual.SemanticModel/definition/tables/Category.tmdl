@@ -1,0 +1,30 @@
+table Category
+	lineageTag: 9dc1a7c5-053d-5847-8ee0-b91209f16d3e
+
+	column CategoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ccf83677-c7cd-53f4-afe5-0f715ce6f2c1
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+	column Category
+		dataType: string
+		lineageTag: d3322a7a-439b-5246-8ba6-4f65f079b258
+		summarizeBy: none
+		sourceColumn: Category
+		sortByColumn: CategoryKey
+
+	partition Category = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "processed\category.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"CategoryKey", Int64.Type}, {"Category", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,87 @@
+table Sales
+	lineageTag: e060284c-5be6-5cd2-8f66-59702ea5ce7d
+
+	column OrderKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98c23dba-cbfb-5097-ad63-8bb9cf35d79f
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column LineNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8c4a83bc-f16f-5742-9738-9153a6c13dc2
+		summarizeBy: none
+		sourceColumn: LineNumber
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: bc9f6290-dc1b-5474-a1cf-7fca8c479391
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column StoreKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b04a1544-0864-5cce-bc76-2e38cb3bb0b3
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d01d707-404d-5fc3-b07b-5163fe9128a4
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e7523cdb-5b38-5589-9c3d-71538ac07126
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column UnitPrice
+		dataType: double
+		isHidden
+		lineageTag: 223c8d75-d0e6-546a-84d3-552b07e3e038
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column NetPrice
+		dataType: double
+		isHidden
+		lineageTag: b13a55ed-303c-543e-bf9b-6b7f030a50de
+		summarizeBy: none
+		sourceColumn: NetPrice
+
+	column UnitCost
+		dataType: double
+		isHidden
+		lineageTag: afa7ecf6-118c-541c-9ca3-c734a7a43f20
+		summarizeBy: none
+		sourceColumn: UnitCost
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "raw\sales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Selected = Table.SelectColumns(Promoted, {"OrderKey", "LineNumber", "OrderDate", "StoreKey", "ProductKey", "Quantity", "UnitPrice", "NetPrice", "UnitCost"}),
+					Typed = Table.TransformColumnTypes(Selected, {{"OrderKey", Int64.Type}, {"LineNumber", Int64.Type}, {"OrderDate", type date}, {"StoreKey", Int64.Type}, {"ProductKey", Int64.Type}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"NetPrice", type number}, {"UnitCost", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,134 @@
+table Date
+	lineageTag: 78532400-1a0a-5cee-95f6-539fdc84a30b
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 84e960ab-4c43-5bb1-8ca3-fa428e0d5604
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d77f0871-09d4-5f4c-b20f-f270c2a0e1a2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6edfabe8-b315-58a5-b68e-9ec121072298
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month No]
+
+	column Month
+		dataType: string
+		lineageTag: 455c2334-1465-5e7f-b144-e8dc74708a61
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Fiscal Month No'
+
+	column 'Year Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: be5f2a8c-d325-59ed-b8ae-00306039f97f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month No]
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 5e90f81e-29ab-56cc-b5bb-8a5e4157be33
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: 'Year Month No'
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: 077d166d-b8ec-5c41-860d-0b09ae7892af
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Start]
+
+	column 'Fiscal Year No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2c58650e-9f35-56d1-8631-178728ad5252
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Year No]
+
+	column 'Fiscal Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6bfd3185-efb9-50ee-a304-8e68fbea97e5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Month No]
+
+	column 'Is Closed Month'
+		dataType: boolean
+		lineageTag: c4b0c929-d2ff-5abf-b630-fdfd7a38f2c3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Closed Month]
+
+	column 'Fiscal Year'
+		dataType: string
+		lineageTag: d29f32d8-c357-5e07-8971-fd274bce399c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Year]
+		sortByColumn: 'Fiscal Year No'
+
+	column 'Fiscal Quarter'
+		dataType: string
+		lineageTag: 7f4cdd22-02d3-530b-9faa-a0e9ec9d58d3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Quarter]
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR FirstSale = MIN ( Sales[OrderDate] )
+				VAR LastSale = MAX ( Sales[OrderDate] )
+				VAR StartFY = IF ( MONTH ( FirstSale ) >= 4, YEAR ( FirstSale ), YEAR ( FirstSale ) - 1 )
+				VAR EndFY = IF ( MONTH ( LastSale ) >= 4, YEAR ( LastSale ), YEAR ( LastSale ) - 1 )
+				VAR Base =
+					ADDCOLUMNS (
+						CALENDAR ( DATE ( StartFY, 4, 1 ), DATE ( EndFY + 1, 3, 31 ) ),
+						"Year", YEAR ( [Date] ),
+						"Month No", MONTH ( [Date] ),
+						"Month", FORMAT ( [Date], "MMM" ),
+						"Year Month No", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+						"Year Month", FORMAT ( [Date], "MMM yyyy" ),
+						"Month Start", EOMONTH ( [Date], -1 ) + 1,
+						"Fiscal Year No", IF ( MONTH ( [Date] ) >= 4, YEAR ( [Date] ) + 1, YEAR ( [Date] ) ),
+						"Fiscal Month No", MOD ( MONTH ( [Date] ) - 4, 12 ) + 1,
+						"Is Closed Month", EOMONTH ( [Date], 0 ) <= LastSale
+					)
+				RETURN
+					ADDCOLUMNS (
+						Base,
+						"Fiscal Year", "FY " & ( [Fiscal Year No] - 1 ) & "-" & RIGHT ( [Fiscal Year No], 2 ),
+						"Fiscal Quarter", "Q" & ROUNDUP ( [Fiscal Month No] / 3, 0 )
+					)
+
+	annotation PBI_Id = 1d7d3d8a6b9d5be0b529abdfb96e0f61
+
