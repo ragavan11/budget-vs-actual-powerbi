@@ -212,3 +212,17 @@ sql/                              budget SQL, verification SQL and DAX tests
 
 - Data: [Contoso Data Generator V2](https://github.com/sql-bi/Contoso-Data-Generator-V2-Data) by SQLBI, MIT licence (see [`NOTICE.md`](NOTICE.md)).
 - Built by **Ragavan K**.
+
+## Portable data folder setup
+
+Complete steps 1–3 in [the build guide](docs/BUILD_GUIDE.md). Close Power BI Desktop. In PowerShell, from this project folder run the following.
+
+~~~powershell
+py configure_data.py --check
+py configure_data.py
+py scripts/compare_results.py
+~~~
+
+The first command checks the expected files. The second sets DataFolder to this checkout's data directory. Use **--folder "D:\My Reports\data"** for an alternative location. Reopen the PBIP and refresh. Keep local path changes out of commits. The last command compares the saved Power BI output against SQL. It does not perform a Desktop refresh. To check a newly refreshed report, first regenerate its output following the build guide.
+
+[Architecture](ARCHITECTURE.md) · [Demo](DEMO.md) · [Checks](TEST_RESULTS.md) · [Changes](CHANGELOG.md)
